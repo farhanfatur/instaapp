@@ -25,7 +25,6 @@ class EloquentPostRepository implements PostRepositoryInterface
     public function findByIdWithDetails(int $id, ?int $userId = null): ?PostEntity
     {
         $post = Post::with(['user:id,name,username,avatar,is_private'])
-            ->withCount(['likes', 'comments'])
             ->find($id);
 
         if (!$post) return null;
@@ -37,7 +36,6 @@ class EloquentPostRepository implements PostRepositoryInterface
     {
         $post = Post::create($data);
         $post->load('user:id,name,username,avatar,is_private');
-        $post->loadCount(['likes', 'comments']);
         
         return $this->toEntity($post);
     }
@@ -47,7 +45,6 @@ class EloquentPostRepository implements PostRepositoryInterface
         $post = Post::findOrFail($id);
         $post->update($data);
         $post->load('user:id,name,username,avatar,is_private');
-        $post->loadCount(['likes', 'comments']);
         
         return $this->toEntity($post->fresh());
     }
@@ -63,8 +60,7 @@ class EloquentPostRepository implements PostRepositoryInterface
      */
     public function getPublicPosts(int $page = 1, int $perPage = 15, ?int $currentUserId = null): array
     {
-        $query = Post::with(['user:id,name,username,avatar,is_private'])
-            ->withCount(['likes', 'comments']);
+        $query = Post::with(['user:id,name,username,avatar,is_private']);
 
         if ($currentUserId) {
             $followingIds = $this->userRepository->getFollowingIds($currentUserId);
@@ -107,7 +103,6 @@ class EloquentPostRepository implements PostRepositoryInterface
         $followingIds = $this->userRepository->getFollowingIds($userId);
 
         $query = Post::with(['user:id,name,username,avatar,is_private'])
-            ->withCount(['likes', 'comments'])
             ->where(function ($q) use ($userId, $followingIds) {
                 // Own posts
                 $q->where('user_id', $userId)
@@ -148,7 +143,6 @@ class EloquentPostRepository implements PostRepositoryInterface
         }
 
         $query = Post::with(['user:id,name,username,avatar,is_private'])
-            ->withCount(['likes', 'comments'])
             ->where('user_id', $userId)
             ->latest();
 

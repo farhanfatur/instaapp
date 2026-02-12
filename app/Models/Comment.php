@@ -18,6 +18,17 @@ class Comment extends Model
         'body',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(function (Comment $comment) {
+            $comment->post()->increment('comments_count');
+        });
+
+        static::deleted(function (Comment $comment) {
+            $comment->post()->decrement('comments_count');
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

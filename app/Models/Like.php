@@ -15,6 +15,17 @@ class Like extends Model
         'post_id',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(function (Like $like) {
+            $like->post()->increment('likes_count');
+        });
+
+        static::deleted(function (Like $like) {
+            $like->post()->decrement('likes_count');
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

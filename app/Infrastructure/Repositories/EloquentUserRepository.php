@@ -5,6 +5,7 @@ namespace App\Infrastructure\Repositories;
 use App\Domain\Entities\UserEntity;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Models\User;
+use App\Models\Follow;
 
 class EloquentUserRepository implements UserRepositoryInterface
 {
@@ -103,24 +104,29 @@ class EloquentUserRepository implements UserRepositoryInterface
 
     public function follow(int $followerId, int $followingId): void
     {
-        $follower = User::findOrFail($followerId);
-        $follower->following()->attach($followingId);
+        Follow::create([
+            'follower_id' => $followerId,
+            'following_id' => $followingId,
+        ]);
     }
 
     public function unfollow(int $followerId, int $followingId): void
     {
-        $follower = User::findOrFail($followerId);
-        $follower->following()->detach($followingId);
+        Follow::where('follower_id', $followerId)
+            ->where('following_id', $followingId)
+            ->delete();
     }
 
     public function getFollowersCount(int $userId): int
     {
-        return User::findOrFail($userId)->followers()->count();
+        $user = User::find($userId);
+        return $user ? $user->followers_count : 0;
     }
 
     public function getFollowingCount(int $userId): int
     {
-        return User::findOrFail($userId)->following()->count();
+        $user = User::find($userId);
+        return $user ? $user->following_count : 0;
     }
 
     public function getFollowingIds(int $userId): array

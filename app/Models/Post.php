@@ -16,11 +16,26 @@ class Post extends Model
         'caption',
         'image',
         'visibility',
+        'likes_count',
+        'comments_count',
     ];
 
     protected $casts = [
         'visibility' => 'string',
+        'likes_count' => 'integer',
+        'comments_count' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (Post $post) {
+            $post->user()->increment('posts_count');
+        });
+
+        static::deleted(function (Post $post) {
+            $post->user()->decrement('posts_count');
+        });
+    }
 
     // Relationships
     public function user(): BelongsTo
